@@ -1,0 +1,17 @@
+{
+  "name": "com.shiratama1529.cueweave",
+  "version": "0.1.0",
+  "displayName": "CueWeave",
+  "description": "A lightweight audio behavior runtime for Unity.",
+  "unity": "6000.0",
+  "author": {
+    "name": "shiratama1529"
+  },
+  "license": "0BSD",
+  "keywords": [
+    "audio",
+    "sound",
+    "authoring",
+    "runtime"
+  ]
+}
