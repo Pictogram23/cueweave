@@ -13,9 +13,6 @@ namespace CueWeave
         [Header("Playback")]
 
         [SerializeField]
-        private AudioSource audioSource = null;
-
-        [SerializeField]
         private CueWeaveClipEntry[] clips =
             Array.Empty<CueWeaveClipEntry>();
 
@@ -112,7 +109,7 @@ namespace CueWeave
             switch (action.type)
             {
                 case "play":
-                    PlayClip(action.clipId);
+                    PlayClip(action);
                     break;
 
                 default:
@@ -124,31 +121,40 @@ namespace CueWeave
             }
         }
 
-        private void PlayClip(string clipId)
+        private void PlayClip(CueWeaveActionData action)
         {
-            if (audioSource == null)
-            {
-                Debug.LogError(
-                    "CueWeave AudioSource is not assigned.",
-                    this
-                );
-
-                return;
-            }
-
-            AudioClip clip = FindClip(clipId);
+            AudioClip clip = FindClip(action.clipId);
 
             if (clip == null)
             {
                 Debug.LogWarning(
-                    $"CueWeave clip was not found: {clipId}",
+                    $"CueWeave clip was not found: {action.clipId}",
                     this
                 );
 
                 return;
             }
 
-            audioSource.PlayOneShot(clip);
+            float volume = Mathf.Clamp01(action.volume);
+            float pitch = Mathf.Clamp(action.pitch, 0.1f, 3.0f);
+
+            GameObject playbackObject = new GameObject(
+                $"CueWeave Audio: {action.clipId}"
+            );
+            playbackObject.transform.SetParent(transform, false);
+
+            AudioSource playbackSource =
+                playbackObject.AddComponent<AudioSource>();
+            playbackSource.clip = clip;
+            playbackSource.volume = volume;
+            playbackSource.pitch = pitch;
+            playbackSource.playOnAwake = false;
+            playbackSource.loop = false;
+            playbackSource.spatialBlend = 0.0f;
+            playbackSource.Play();
+
+            float playbackDuration = clip.length / pitch;
+            Destroy(playbackObject, playbackDuration);
         }
 
         private AudioClip FindClip(string clipId)

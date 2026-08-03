@@ -23,5 +23,7 @@ namespace CueWeave
     {
         public string type = string.Empty;
         public string clipId = string.Empty;
+        public float volume = 1.0f;
+        public float pitch = 1.0f;
     }
 }
